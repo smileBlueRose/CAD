@@ -1,11 +1,10 @@
 import json
-import logging
 import os
 import time
 from pathlib import PurePosixPath
 
 import boto3
-from aws_lambda_powertools import Metrics
+from aws_lambda_powertools import Logger, Metrics
 from aws_lambda_powertools.metrics import MetricUnit
 from boto3.dynamodb.conditions import Key
 from botocore.exceptions import ClientError
@@ -15,8 +14,7 @@ PROCESSED_EVENTS_TABLE = os.environ["PROCESSED_EVENTS_TABLE"]
 SENDER_EMAIL = os.environ["SENDER_EMAIL"]
 PROCESSED_EVENT_TTL_SECONDS = 7 * 24 * 60 * 60
 
-logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO)
+logger = Logger(service="notify")
 metrics = Metrics(namespace="practice08", service="notify")
 
 dynamodb = boto3.resource("dynamodb")
