@@ -430,6 +430,81 @@ Resources:
       OKActions:
         - !Ref AlertsTopic
 
+  ####################
+  #### Dashboards ####
+  ####################
+  Dashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardBody: !Sub |
+        {
+          "start": "-PT3H",
+          "widgets": [
+            {
+              "type": "alarm",
+              "x": 0, "y": 0, "width": 24, "height": 3,
+              "properties": {
+                "title": "Alarms",
+                "alarms": ["${NotifyDLQAlarm.Arn}"]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 0, "y": 3, "width": 24, "height": 6,
+              "properties": {
+                "title": "Traffic",
+                "region": "${AWS::Region}",
+                "stat": "Sum",
+                "period": 60,
+                "metrics": [
+                  ["AWS/ApplicationELB", "RequestCount", "LoadBalancer", "${LoadBalancer.LoadBalancerFullName}"]
+                ]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 0, "y": 9, "width": 24, "height": 6,
+              "properties": {
+                "title": "Errors",
+                "region": "${AWS::Region}",
+                "stat": "Sum",
+                "period": 60,
+                "metrics": [
+                  ["AWS/ApplicationELB", "HTTPCode_Target_5XX_Count", "LoadBalancer", "${LoadBalancer.LoadBalancerFullName}"],
+                  ["AWS/Lambda", "Errors", "FunctionName", "${NotifyFunction}"]
+                ]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 0, "y": 15, "width": 24, "height": 6,
+              "properties": {
+                "title": "Latency",
+                "region": "${AWS::Region}",
+                "stat": "p95",
+                "period": 60,
+                "metrics": [
+                  ["AWS/ApplicationELB", "TargetResponseTime", "LoadBalancer", "${LoadBalancer.LoadBalancerFullName}"]
+                ]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 0, "y": 21, "width": 24, "height": 6,
+              "properties": {
+                "title": "Saturation",
+                "region": "${AWS::Region}",
+                "stat": "Average",
+                "period": 60,
+                "metrics": [
+                  ["AWS/ECS", "CPUUtilization", "ClusterName", "${Cluster}", "ServiceName", "${ApiService.Name}"]
+                ]
+              }
+            }
+          ]
+        }
+
+
 Outputs:
   ApiUrl:
     Value: !Sub "http://${LoadBalancer.DNSName}"
