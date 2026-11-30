@@ -5,10 +5,10 @@ import time
 from pathlib import PurePosixPath
 
 import boto3
-from boto3.dynamodb.conditions import Key
-from botocore.exceptions import ClientError
 from aws_lambda_powertools import Metrics
 from aws_lambda_powertools.metrics import MetricUnit
+from boto3.dynamodb.conditions import Key
+from botocore.exceptions import ClientError
 
 WATCHERS_TABLE = os.environ["WATCHERS_TABLE"]
 PROCESSED_EVENTS_TABLE = os.environ["PROCESSED_EVENTS_TABLE"]
