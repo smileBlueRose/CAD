@@ -4,7 +4,7 @@ import time
 from pathlib import PurePosixPath
 
 import boto3
-from aws_lambda_powertools import Logger, Metrics
+from aws_lambda_powertools import Logger, Metrics, Tracer
 from aws_lambda_powertools.metrics import MetricUnit
 from boto3.dynamodb.conditions import Key
 from botocore.exceptions import ClientError
@@ -16,6 +16,7 @@ PROCESSED_EVENT_TTL_SECONDS = 7 * 24 * 60 * 60
 
 logger = Logger(service="notify")
 metrics = Metrics(namespace="practice08", service="notify")
+tracer = Tracer(service="notify")
 
 dynamodb = boto3.resource("dynamodb")
 watchers_table = dynamodb.Table(WATCHERS_TABLE)
@@ -127,6 +128,7 @@ def process_record(record: dict) -> None:
     mark_processed(event_key)
     logger.info("Marked as processed: %s", event_key)
 
+@tracer.capture_lambda_handler
 @metrics.log_metrics
 def handler(event: dict, context: object) -> dict:
     records = event["Records"]

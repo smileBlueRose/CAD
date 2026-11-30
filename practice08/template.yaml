@@ -177,6 +177,7 @@ Resources:
       Handler: notify.handler
       Runtime: python3.13
       Timeout: 30
+      Tracing: Active
       Environment:
         Variables:
           WATCHERS_TABLE: !Ref TitleWatchersTable
