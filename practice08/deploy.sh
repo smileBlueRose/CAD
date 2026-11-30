@@ -44,6 +44,7 @@ if aws ecr describe-images \
   echo "Image $IMAGE_URI already exists, skipping build"
 else
   aws ecr get-login-password | podman login --username AWS --password-stdin "$REGISTRY"
+  aws ecr-public get-login-password --region us-east-1 | podman login --username AWS --password-stdin public.ecr.aws
   podman build --platform linux/amd64 -t "$IMAGE_URI" services/api
   podman push "$IMAGE_URI"
 fi
