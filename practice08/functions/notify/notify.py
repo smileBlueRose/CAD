@@ -94,7 +94,6 @@ def send_notification(email: str, title_name: str, season: int, episode: int) ->
         },
     )
 
-@metrics.log_metrics
 def process_record(record: dict) -> None:
     body = json.loads(record["body"])
     s3_object = body["detail"]["object"]
@@ -130,7 +129,7 @@ def process_record(record: dict) -> None:
     mark_processed(event_key)
     logger.info("Marked as processed: %s", event_key)
 
-
+@metrics.log_metrics
 def handler(event: dict, context: object) -> dict:
     records = event["Records"]
     logger.info("Received batch of %d messages", len(records))
